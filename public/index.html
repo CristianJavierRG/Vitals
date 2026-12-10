@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8f6">
+    <title>Vitalis | Gestión de citas</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section id="auth-view" class="auth-layout">
+        <div class="intro">
+          <a class="brand" href="/" aria-label="Vitalis, inicio">
+            <span class="brand-mark" aria-hidden="true">+</span>
+            <span>vitalis</span>
+          </a>
+          <p class="eyebrow">CUIDADO, SIN COMPLICACIONES</p>
+          <h1>Tu salud merece<br>un espacio en agenda.</h1>
+          <p class="intro-copy">Solicita tu cita, organiza tu horario y mantén la comunicación con tu consultorio en un solo lugar.</p>
+          <div class="intro-note">
+            <span class="note-icon" aria-hidden="true">✓</span>
+            <span>Una manera más sencilla de cuidar de ti.</span>
+          </div>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-heading">
+            <p class="eyebrow">PORTAL DE CITAS</p>
+            <h2 id="auth-title">Qué gusto verte</h2>
+            <p id="auth-description">Inicia sesión para continuar.</p>
+          </div>
+          <div class="auth-tabs" role="tablist" aria-label="Acceso">
+            <button type="button" class="tab active" data-auth-tab="login" role="tab" aria-selected="true">Iniciar sesión</button>
+            <button type="button" class="tab" data-auth-tab="register" role="tab" aria-selected="false">Crear cuenta</button>
+          </div>
+          <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+          <form id="login-form" class="form-stack">
+            <label>Correo electrónico
+              <input name="correo" type="email" autocomplete="email" placeholder="tu@correo.com" required maxlength="254">
+            </label>
+            <label>Contraseña
+              <input name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+            </label>
+            <button class="button primary full" type="submit">Entrar al portal <span aria-hidden="true">→</span></button>
+          </form>
+
+          <form id="register-form" class="form-stack" hidden>
+            <label>Tipo de cuenta
+              <select name="rol" id="register-role" required>
+                <option value="paciente">Soy paciente</option>
+                <option value="medico">Soy médico</option>
+              </select>
+            </label>
+            <label>Nombre completo
+              <input name="nombre" autocomplete="name" placeholder="Tu nombre" required maxlength="120">
+            </label>
+            <label>Correo electrónico
+              <input name="correo" type="email" autocomplete="email" placeholder="tu@correo.com" required maxlength="254">
+            </label>
+            <div id="patient-fields" class="form-grid">
+              <label>Edad
+                <input name="edad" type="number" min="0" max="125" placeholder="Opcional">
+              </label>
+              <label>Teléfono
+                <input name="telefono" type="tel" autocomplete="tel" maxlength="30" placeholder="Opcional">
+              </label>
+            </div>
+            <div id="doctor-fields" class="form-stack" hidden>
+              <label>Especialidad
+                <input name="especialidad" maxlength="120" placeholder="Ej. Medicina general">
+              </label>
+              <label>Cédula profesional <span class="optional">(opcional)</span>
+                <input name="cedula" maxlength="40" placeholder="Número de cédula">
+              </label>
+              <label>Teléfono <span class="optional">(opcional)</span>
+                <input name="telefono_medico" type="tel" maxlength="30" placeholder="Teléfono de contacto">
+              </label>
+            </div>
+            <label>Contraseña
+              <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Al menos 8 caracteres" required>
+            </label>
+            <button class="button primary full" type="submit">Crear mi cuenta <span aria-hidden="true">→</span></button>
+            <p class="form-footnote">Al crear una cuenta, tus datos se usarán para gestionar tus citas.</p>
+          </form>
+        </div>
+      </section>
+
+      <section id="app-view" hidden>
+        <header class="topbar">
+          <a class="brand" href="/" aria-label="Vitalis, inicio">
+            <span class="brand-mark" aria-hidden="true">+</span>
+            <span>vitalis</span>
+          </a>
+          <div class="account">
+            <div class="account-copy">
+              <span id="account-name" class="account-name"></span>
+              <span id="account-role" class="account-role"></span>
+            </div>
+            <button id="logout-button" class="button quiet" type="button">Cerrar sesión</button>
+          </div>
+        </header>
+
+        <div id="dashboard-notice" class="notice dashboard-notice" role="status" aria-live="polite" hidden></div>
+
+        <section id="patient-dashboard" hidden>
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">TU ESPACIO DE SALUD</p>
+              <h1>Hola, <span id="patient-name"></span></h1>
+              <p class="muted">Desde aquí puedes solicitar una cita o revisar tus próximas consultas.</p>
+            </div>
+            <div class="welcome-icon" aria-hidden="true">✳</div>
+          </div>
+          <div class="patient-grid">
+            <section class="panel booking-panel">
+              <div class="panel-title">
+                <span class="step-number">01</span>
+                <div><h2>Solicitar una cita</h2><p>El consultorio confirmará tu horario.</p></div>
+              </div>
+              <form id="booking-form" class="form-stack">
+                <label>Profesional de salud
+                  <select name="medico" id="doctor-select" required>
+                    <option value="">Cargando médicos…</option>
+                  </select>
+                </label>
+                <div class="form-grid">
+                  <label>Fecha
+                    <input name="fecha" type="date" required>
+                  </label>
+                  <label>Hora
+                    <input name="hora" type="time" step="1800" required>
+                  </label>
+                </div>
+                <label>Motivo de consulta
+                  <textarea name="motivo" rows="3" maxlength="500" placeholder="Cuéntanos brevemente el motivo de tu visita" required></textarea>
+                </label>
+                <button class="button primary" type="submit">Enviar solicitud <span aria-hidden="true">→</span></button>
+                <p class="form-footnote">Las citas duran 30 minutos. Tu horario queda reservado cuando el médico lo confirme.</p>
+              </form>
+            </section>
+            <section class="panel appointments-panel">
+              <div class="panel-title">
+                <span class="step-number">02</span>
+                <div><h2>Mis citas</h2><p>Consulta el estado de tus solicitudes.</p></div>
+              </div>
+              <div id="patient-appointments" class="appointment-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="doctor-dashboard" hidden>
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">PANEL DEL CONSULTORIO</p>
+              <h1>Agenda médica</h1>
+              <p class="muted">Revisa nuevas solicitudes y gestiona los cambios de horario.</p>
+            </div>
+            <div class="welcome-icon" aria-hidden="true">✳</div>
+          </div>
+          <div class="doctor-grid">
+            <section class="panel">
+              <div class="panel-title">
+                <span class="step-number">01</span>
+                <div><h2>Agenda del día</h2><p>Selecciona un día para revisar tus consultas.</p></div>
+              </div>
+              <div class="doctor-calendar">
+                <div class="doctor-calendar-toolbar">
+                  <button class="calendar-nav" type="button" data-doctor-week="-1" aria-label="Semana anterior">←</button>
+                  <div class="doctor-calendar-heading">
+                    <strong id="doctor-week-label"></strong>
+                    <span id="doctor-day-summary"></span>
+                  </div>
+                  <button class="calendar-nav" type="button" data-doctor-week="1" aria-label="Semana siguiente">→</button>
+                </div>
+                <div id="doctor-day-picker" class="doctor-day-picker" aria-label="Selecciona un día de la agenda"></div>
+                <div class="doctor-day-heading">
+                  <div>
+                    <p class="eyebrow">HORARIO SELECCIONADO</p>
+                    <h3 id="doctor-selected-date"></h3>
+                  </div>
+                  <span id="doctor-day-count" class="day-count"></span>
+                </div>
+              </div>
+              <div id="doctor-appointments" class="appointment-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-title">
+                <span class="step-number">02</span>
+                <div><h2>Cambios de horario</h2><p>Las solicitudes requieren tu aprobación.</p></div>
+              </div>
+              <div id="doctor-modifications" class="appointment-list"></div>
+            </section>
+          </div>
+        </section>
+        <footer class="footer"><span>Vitalis</span><span>Gestión de citas médicas</span></footer>
+      </section>
+    </main>
+  </body>
+</html>
